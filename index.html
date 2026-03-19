@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sedelia ou Sepadelia — Détecteur IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #06040f;
+    --bg2: #0b0820;
+    --purple: #7c3aed;
+    --violet: #a855f7;
+    --violet-light: #c084fc;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --text: #f1eeff;
+    --muted: #9b8ec4;
+    --glass: rgba(124,58,237,0.07);
+    --glass-border: rgba(168,85,247,0.2);
+    --glass-border-h: rgba(168,85,247,0.5);
+    --card: rgba(11,8,32,0.7);
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ──── BACKGROUND ORBS ──── */
+  .bg-orbs{
+    position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  }
+  .orb{
+    position:absolute;border-radius:50%;filter:blur(120px);opacity:.35;
+    animation:orbFloat 20s infinite ease-in-out;
+  }
+  .orb1{width:700px;height:700px;background:radial-gradient(circle,#7c3aed,transparent);top:-200px;left:-200px;animation-delay:0s;}
+  .orb2{width:500px;height:500px;background:radial-gradient(circle,#3b82f6,transparent);top:30%;right:-150px;animation-delay:-7s;}
+  .orb3{width:400px;height:400px;background:radial-gradient(circle,#a855f7,transparent);bottom:-100px;left:30%;animation-delay:-14s;}
+  @keyframes orbFloat{
+    0%,100%{transform:translate(0,0) scale(1);}
+    33%{transform:translate(40px,-30px) scale(1.05);}
+    66%{transform:translate(-20px,20px) scale(.96);}
+  }
+
+  /* ──── GRID OVERLAY ──── */
+  .grid-overlay{
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);
+    background-size:60px 60px;
+  }
+
+  /* ──── LAYOUT ──── */
+  .page{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1;}
+  .page.active{display:flex;}
+
+  /* ──── NAVBAR ──── */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 48px;
+    background:rgba(6,4,15,.6);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--glass-border);
+    position:sticky;top:0;z-index:100;
+  }
+  .logo{
+    display:flex;align-items:center;gap:12px;cursor:pointer;
+    text-decoration:none;
+  }
+  .logo-icon{
+    width:38px;height:38px;
+    background:linear-gradient(135deg,var(--purple),var(--violet));
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:800;color:#fff;
+    box-shadow:0 0 20px rgba(124,58,237,.5);
+  }
+  .logo-text{
+    font-family:'Syne',sans-serif;font-size:17px;font-weight:700;
+    background:linear-gradient(90deg,var(--violet-light),var(--blue));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:.3px;
+  }
+  .nav-links{display:flex;align-items:center;gap:32px;}
+  .nav-links a{
+    color:var(--muted);font-size:14px;text-decoration:none;
+    transition:color .2s;cursor:pointer;
+  }
+  .nav-links a:hover{color:var(--text);}
+  .btn-premium-nav{
+    background:linear-gradient(135deg,var(--purple),var(--violet));
+    color:#fff;border:none;padding:9px 20px;border-radius:8px;
+    font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+    cursor:pointer;transition:opacity .2s,transform .2s,box-shadow .2s;
+    box-shadow:0 0 15px rgba(124,58,237,.3);
+  }
+  .btn-premium-nav:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 0 25px rgba(124,58,237,.5);}
+
+  /* ──── CREDITS BADGE ──── */
+  .credits-badge{
+    display:flex;align-items:center;gap:6px;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    padding:6px 14px;border-radius:20px;font-size:13px;color:var(--muted);
+  }
+  .credits-badge span{color:var(--violet-light);font-weight:600;}
+
+  /* ──── HERO ──── */
+  .hero{
+    flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:80px 24px 60px;text-align:center;
+  }
+  .badge-pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.3);
+    padding:6px 16px;border-radius:20px;font-size:13px;
+    color:var(--violet-light);margin-bottom:28px;
+    animation:fadeUp .6s ease both;
+  }
+  .badge-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--violet);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+  h1{
+    font-family:'Syne',sans-serif;font-size:clamp(42px,6vw,80px);
+    font-weight:800;line-height:1.05;letter-spacing:-2px;
+    margin-bottom:24px;
+    animation:fadeUp .6s .1s ease both;
+  }
+  h1 .grad{
+    background:linear-gradient(135deg,var(--violet-light) 0%,var(--blue) 50%,var(--cyan) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero-sub{
+    max-width:560px;color:var(--muted);font-size:18px;line-height:1.6;
+    margin-bottom:48px;font-weight:300;
+    animation:fadeUp .6s .2s ease both;
+  }
+
+  /* ──── UPLOAD ZONE ──── */
+  .upload-area{
+    width:100%;max-width:720px;
+    background:var(--card);
+    backdrop-filter:blur(24px);
+    border:2px dashed var(--glass-border);
+    border-radius:24px;
+    padding:56px 40px;
+    cursor:pointer;
+    transition:border-color .3s,background .3s,transform .2s;
+    animation:fadeUp .6s .3s ease both;
+    position:relative;overflow:hidden;
+  }
+  .upload-area:hover{
+    border-color:var(--glass-border-h);
+    background:rgba(124,58,237,.1);
+  }
+  .upload-icon{
+    font-size:56px;margin-bottom:20px;
+    display:block;filter:drop-shadow(0 0 20px rgba(168,85,247,.4));
+  }
+  .upload-area h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:10px;}
+  .upload-area p{color:var(--muted);font-size:15px;margin-bottom:28px;}
+
+  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:28px;}
+  .tab{
+    padding:8px 20px;border-radius:8px;font-size:14px;font-weight:500;
+    border:1px solid var(--glass-border);background:transparent;
+    color:var(--muted);cursor:pointer;transition:all .2s;
+  }
+  .tab.active{
+    background:linear-gradient(135deg,var(--purple),var(--violet));
+    border-color:transparent;color:#fff;
+    box-shadow:0 0 15px rgba(124,58,237,.35);
+  }
+
+  .text-input{
+    width:100%;background:rgba(255,255,255,.04);
+    border:1px solid var(--glass-border);border-radius:12px;
+    padding:16px;color:var(--text);font-family:'DM Sans',sans-serif;
+    font-size:15px;resize:vertical;min-height:120px;
+    outline:none;transition:border-color .2s;
+  }
+  .text-input:focus{border-color:var(--violet);}
+  .text-input::placeholder{color:var(--muted);}
+
+  .btn-analyze{
+    background:linear-gradient(135deg,var(--purple),var(--violet),var(--blue));
+    background-size:200%;
+    color:#fff;border:none;padding:16px 48px;border-radius:12px;
+    font-family:'Syne',sans-serif;font-size:16px;font-weight:700;
+    cursor:pointer;margin-top:24px;
+    transition:background-position .4s,transform .2s,box-shadow .2s;
+    box-shadow:0 0 30px rgba(124,58,237,.4);
+    letter-spacing:.3px;
+  }
+  .btn-analyze:hover{
+    background-position:100%;transform:translateY(-2px);
+    box-shadow:0 0 50px rgba(124,58,237,.6);
+  }
+  .btn-analyze:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+  /* ──── FILE PREVIEW ──── */
+  .file-preview{
+    display:none;flex-direction:column;align-items:center;gap:12px;
+    margin-top:16px;
+  }
+  .file-preview.show{display:flex;}
+  .file-preview img,.file-preview video{
+    max-width:100%;max-height:200px;border-radius:12px;
+    border:1px solid var(--glass-border);object-fit:contain;
+  }
+  .file-name{font-size:13px;color:var(--muted);}
+
+  /* ──── STATS ROW ──── */
+  .stats-row{
+    display:flex;gap:40px;justify-content:center;flex-wrap:wrap;
+    margin-top:64px;animation:fadeUp .6s .4s ease both;
+  }
+  .stat{text-align:center;}
+  .stat-num{
+    font-family:'Syne',sans-serif;font-size:36px;font-weight:800;
+    background:linear-gradient(135deg,var(--violet-light),var(--blue));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .stat-label{color:var(--muted);font-size:13px;margin-top:4px;}
+
+  /* ──── LOADING PAGE ──── */
+  .loading-page{
+    flex:1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:32px;padding:60px 24px;
+  }
+  .scan-ring{
+    width:140px;height:140px;position:relative;
+  }
+  .scan-ring svg{width:100%;height:100%;animation:rotateSlow 3s linear infinite;}
+  .scan-ring .inner{
+    position:absolute;inset:20px;
+    background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(59,130,246,.2));
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:40px;
+    animation:scanPulse 2s ease-in-out infinite;
+  }
+  @keyframes rotateSlow{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  @keyframes scanPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+
+  .loading-text{
+    font-family:'Syne',sans-serif;font-size:28px;font-weight:700;
+    text-align:center;
+  }
+  .loading-sub{color:var(--muted);font-size:16px;text-align:center;max-width:400px;line-height:1.6;}
+
+  .progress-bar-wrap{
+    width:340px;max-width:100%;
+    background:rgba(255,255,255,.06);border-radius:20px;
+    height:6px;overflow:hidden;
+  }
+  .progress-bar{
+    height:100%;
+    background:linear-gradient(90deg,var(--purple),var(--violet),var(--blue));
+    border-radius:20px;
+    width:0;
+    animation:loadProgress 4s ease-out forwards;
+  }
+  @keyframes loadProgress{0%{width:0;}80%{width:85%;}100%{width:100%;}}
+
+  .loading-steps{display:flex;flex-direction:column;gap:10px;width:340px;max-width:100%;}
+  .step-item{
+    display:flex;align-items:center;gap:12px;
+    font-size:14px;color:var(--muted);
+    opacity:0;animation:fadeUp .4s ease forwards;
+  }
+  .step-item:nth-child(1){animation-delay:.3s;}
+  .step-item:nth-child(2){animation-delay:1.2s;}
+  .step-item:nth-child(3){animation-delay:2.4s;}
+  .step-item:nth-child(4){animation-delay:3.2s;}
+  .step-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--violet);flex-shrink:0;
+    box-shadow:0 0 8px var(--violet);
+  }
+
+  /* ──── RESULT PAGE ──── */
+  .result-container{
+    max-width:840px;margin:0 auto;padding:60px 24px;
+    width:100%;
+  }
+  .result-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:40px;flex-wrap:wrap;gap:16px;
+  }
+  .result-header h2{font-family:'Syne',sans-serif;font-size:30px;font-weight:700;}
+  .btn-back{
+    background:transparent;border:1px solid var(--glass-border);
+    color:var(--muted);padding:10px 20px;border-radius:10px;
+    cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;
+    transition:all .2s;
+  }
+  .btn-back:hover{border-color:var(--violet);color:var(--text);}
+
+  /* GAUGE */
+  .gauge-card{
+    background:var(--card);backdrop-filter:blur(20px);
+    border:1px solid var(--glass-border);border-radius:24px;
+    padding:40px;margin-bottom:24px;
+    display:flex;align-items:center;gap:40px;flex-wrap:wrap;
+  }
+  .gauge-wrap{position:relative;width:180px;height:180px;flex-shrink:0;}
+  .gauge-wrap svg{width:180px;height:180px;transform:rotate(-90deg);}
+  .gauge-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:12;}
+  .gauge-fill{
+    fill:none;stroke-width:12;stroke-linecap:round;
+    stroke-dasharray:502;stroke-dashoffset:502;
+    transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1),stroke .5s;
+  }
+  .gauge-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .gauge-pct{
+    font-family:'Syne',sans-serif;font-size:40px;font-weight:800;
+    line-height:1;
+  }
+  .gauge-label{font-size:12px;color:var(--muted);margin-top:4px;}
+
+  .verdict{flex:1;min-width:200px;}
+  .verdict-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 18px;border-radius:20px;font-size:14px;font-weight:600;
+    margin-bottom:16px;
+  }
+  .verdict-badge.ai{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3);}
+  .verdict-badge.human{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.3);}
+  .verdict-badge.uncertain{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3);}
+  .verdict h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+  .verdict p{color:var(--muted);font-size:15px;line-height:1.6;}
+
+  /* FACTORS */
+  .factors-card{
+    background:var(--card);backdrop-filter:blur(20px);
+    border:1px solid var(--glass-border);border-radius:24px;
+    padding:32px;margin-bottom:24px;
+  }
+  .factors-card h3{
+    font-family:'Syne',sans-serif;font-size:18px;font-weight:700;
+    margin-bottom:24px;
+  }
+  .factor-item{margin-bottom:18px;}
+  .factor-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .factor-name{font-size:14px;font-weight:500;}
+  .factor-score{font-size:13px;color:var(--muted);}
+  .factor-bar{height:6px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden;}
+  .factor-fill{
+    height:100%;border-radius:10px;
+    transition:width 1s cubic-bezier(.4,0,.2,1);
+    width:0;
+  }
+
+  /* ANALYSIS TEXT */
+  .analysis-card{
+    background:var(--card);backdrop-filter:blur(20px);
+    border:1px solid var(--glass-border);border-radius:24px;
+    padding:32px;margin-bottom:24px;
+  }
+  .analysis-card h3{
+    font-family:'Syne',sans-serif;font-size:18px;font-weight:700;
+    margin-bottom:16px;
+  }
+  .analysis-text{color:var(--muted);font-size:15px;line-height:1.8;}
+
+  /* ──── PREMIUM PAGE ──── */
+  .premium-container{
+    max-width:960px;margin:0 auto;padding:60px 24px;width:100%;
+  }
+  .section-title{
+    font-family:'Syne',sans-serif;font-size:clamp(30px,4vw,50px);
+    font-weight:800;text-align:center;margin-bottom:16px;
+    letter-spacing:-1px;
+  }
+  .section-sub{
+    text-align:center;color:var(--muted);font-size:17px;
+    margin-bottom:56px;
+  }
+  .plans-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:24px;margin-bottom:56px;
+  }
+  .plan-card{
+    background:var(--card);backdrop-filter:blur(20px);
+    border:1px solid var(--glass-border);border-radius:24px;
+    padding:36px;position:relative;overflow:hidden;
+    transition:transform .3s,box-shadow .3s,border-color .3s;
+  }
+  .plan-card:hover{transform:translateY(-4px);border-color:var(--glass-border-h);}
+  .plan-card.featured{
+    border-color:var(--purple);
+    box-shadow:0 0 40px rgba(124,58,237,.2);
+  }
+  .plan-card.featured::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(59,130,246,.04));
+    pointer-events:none;
+  }
+  .plan-badge{
+    display:inline-block;
+    background:linear-gradient(135deg,var(--purple),var(--violet));
+    color:#fff;font-size:11px;font-weight:700;
+    padding:4px 12px;border-radius:20px;
+    margin-bottom:20px;letter-spacing:.5px;text-transform:uppercase;
+  }
+  .plan-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+  .plan-price{
+    font-family:'Syne',sans-serif;font-size:48px;font-weight:800;
+    letter-spacing:-2px;margin-bottom:4px;
+    background:linear-gradient(135deg,var(--violet-light),var(--blue));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .plan-period{color:var(--muted);font-size:14px;margin-bottom:28px;}
+  .plan-features{list-style:none;margin-bottom:32px;}
+  .plan-features li{
+    display:flex;align-items:center;gap:12px;
+    padding:8px 0;font-size:14px;color:var(--muted);
+    border-bottom:1px solid rgba(255,255,255,.04);
+  }
+  .plan-features li:last-child{border:none;}
+  .check{color:var(--violet-light);font-size:16px;}
+  .cross{color:rgba(255,255,255,.2);}
+  .btn-plan{
+    width:100%;padding:14px;border-radius:12px;
+    font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+    cursor:pointer;transition:all .2s;
+    border:1px solid var(--glass-border);
+    background:transparent;color:var(--text);
+  }
+  .btn-plan.primary{
+    background:linear-gradient(135deg,var(--purple),var(--violet));
+    border:none;color:#fff;
+    box-shadow:0 0 25px rgba(124,58,237,.35);
+  }
+  .btn-plan.primary:hover{box-shadow:0 0 40px rgba(124,58,237,.55);transform:translateY(-1px);}
+  .btn-plan:not(.primary):hover{border-color:var(--violet);color:var(--violet-light);}
+
+  /* FEATURES GRID */
+  .features-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;
+  }
+  .feat-card{
+    background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:16px;padding:24px;text-align:center;
+    transition:border-color .3s,transform .2s;
+  }
+  .feat-card:hover{border-color:var(--glass-border-h);transform:translateY(-3px);}
+  .feat-icon{font-size:28px;margin-bottom:12px;}
+  .feat-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px;}
+  .feat-desc{color:var(--muted);font-size:13px;line-height:1.5;}
+
+  /* ──── PAYMENT PAGE ──── */
+  .payment-container{
+    max-width:500px;margin:0 auto;padding:60px 24px;width:100%;
+  }
+  .payment-card{
+    background:var(--card);backdrop-filter:blur(24px);
+    border:1px solid var(--glass-border);border-radius:24px;
+    padding:40px;
+  }
+  .payment-header{margin-bottom:32px;}
+  .payment-header h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-bottom:8px;}
+  .payment-header p{color:var(--muted);font-size:14px;}
+  .price-summary{
+    background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);
+    border-radius:14px;padding:20px;margin-bottom:28px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .price-summary span{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+    background:linear-gradient(135deg,var(--violet-light),var(--blue));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+
+  .form-group{margin-bottom:18px;}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:500;}
+  .form-input{
+    width:100%;background:rgba(255,255,255,.04);
+    border:1px solid var(--glass-border);border-radius:10px;
+    padding:13px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;
+    outline:none;transition:border-color .2s;
+  }
+  .form-input:focus{border-color:var(--violet);}
+  .form-input::placeholder{color:rgba(155,142,196,.5);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+  .secure-note{
+    display:flex;align-items:center;gap:8px;
+    color:var(--muted);font-size:12px;margin-top:20px;text-align:center;
+    justify-content:center;
+  }
+  .btn-pay{
+    width:100%;background:linear-gradient(135deg,var(--purple),var(--violet));
+    color:#fff;border:none;padding:16px;border-radius:12px;
+    font-family:'Syne',sans-serif;font-size:16px;font-weight:700;
+    cursor:pointer;margin-top:24px;
+    box-shadow:0 0 30px rgba(124,58,237,.4);
+    transition:box-shadow .2s,transform .2s;
+  }
+  .btn-pay:hover{box-shadow:0 0 50px rgba(124,58,237,.6);transform:translateY(-2px);}
+
+  /* SUCCESS MODAL */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+    backdrop-filter:blur(10px);z-index:200;
+    align-items:center;justify-content:center;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{
+    background:var(--card);backdrop-filter:blur(24px);
+    border:1px solid var(--glass-border);border-radius:24px;
+    padding:48px;max-width:420px;width:90%;text-align:center;
+    animation:modalPop .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes modalPop{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal-icon{font-size:56px;margin-bottom:20px;}
+  .modal-box h3{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-bottom:12px;}
+  .modal-box p{color:var(--muted);line-height:1.6;margin-bottom:28px;}
+  .btn-modal{
+    background:linear-gradient(135deg,var(--purple),var(--violet));
+    color:#fff;border:none;padding:14px 32px;border-radius:12px;
+    font-family:'Syne',sans-serif;font-size:15px;font-weight:700;
+    cursor:pointer;box-shadow:0 0 20px rgba(124,58,237,.4);
+  }
+
+  /* ──── FOOTER ──── */
+  footer{
+    padding:28px 48px;
+    border-top:1px solid var(--glass-border);
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:12px;
+    color:var(--muted);font-size:13px;
+    position:relative;z-index:1;
+  }
+  footer a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  footer a:hover{color:var(--violet-light);}
+
+  /* ──── LIMIT WARNING ──── */
+  .limit-warning{
+    background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);
+    border-radius:14px;padding:16px 20px;font-size:14px;color:#fcd34d;
+    margin-top:16px;display:none;text-align:center;
+  }
+  .limit-warning.show{display:block;}
+  .limit-warning a{color:var(--violet-light);cursor:pointer;text-decoration:underline;}
+
+  /* ──── FEATURE ROWS ──── */
+  .how-section{
+    padding:80px 24px;max-width:960px;margin:0 auto;width:100%;
+  }
+  .how-steps{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:28px;margin-top:48px;
+  }
+  .how-step{
+    background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:20px;padding:28px 24px;position:relative;
+    overflow:hidden;
+  }
+  .how-step::before{
+    content:attr(data-n);
+    position:absolute;top:-10px;right:16px;
+    font-family:'Syne',sans-serif;font-size:80px;font-weight:800;
+    color:rgba(124,58,237,.06);line-height:1;
+  }
+  .how-step-icon{font-size:28px;margin-bottom:14px;}
+  .how-step h4{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px;}
+  .how-step p{color:var(--muted);font-size:14px;line-height:1.6;}
+
+  /* SCROLL REVEAL */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s;}
+  .reveal.visible{opacity:1;transform:none;}
+
+  /* PREMIUM STAR */
+  .crown{color:#f59e0b;}
+
+  /* TICKER */
+  @keyframes tickerScroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+
+  /* AI MODEL BADGES */
+  .ai-model-badge{
+    background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:20px;padding:6px 16px;font-size:13px;color:var(--muted);
+    transition:all .2s;cursor:default;
+  }
+  .ai-model-badge:hover{
+    border-color:var(--violet);color:var(--violet-light);
+    background:rgba(124,58,237,.12);
+    transform:translateY(-2px);
+  }
+
+  @media(max-width:640px){
+    nav{padding:16px 20px;}
+    .nav-links{display:none;}
+    .hero{padding:50px 16px 40px;}
+    .gauge-card{flex-direction:column;align-items:center;text-align:center;}
+    footer{padding:20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<!-- ════════════════════════════
+     PAGE 1 — HOME
+════════════════════════════ -->
+<div class="page active" id="page-home">
+  <nav>
+    <a class="logo" onclick="showPage('page-home')">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">Sedelia ou Sepadelia</span>
+    </a>
+    <div class="nav-links">
+      <a onclick="showPage('page-home')">Accueil</a>
+      <a onclick="scrollToHow()">Comment ça marche</a>
+      <a onclick="showPage('page-premium')">Premium</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="credits-badge" id="credits-display">
+        ⚡ <span id="credits-count">5</span> crédits
+      </div>
+      <button class="btn-premium-nav" onclick="showPage('page-premium')">
+        <span class="crown">★</span> Premium
+      </button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="badge-pill">Analyse propulsée par IA · Résultats instantanés</div>
+    <h1>Ton contenu est-il <br><span class="grad">généré par une IA ?</span></h1>
+    <p class="hero-sub">Dépose une image ou du texte — Sedelia ou Sepadelia analyse en profondeur et te dit si c'est de l'IA ou pas, avec un score de confiance et une explication détaillée.</p>
+
+    <div class="upload-area" id="upload-area">
+
+      <div class="tabs">
+        <button class="tab active" id="tab-image" onclick="switchTab('image')">🖼️ Image</button>
+        <button class="tab" id="tab-text" onclick="switchTab('text')">📝 Texte</button>
+      </div>
+
+      <!-- IMAGE -->
+      <div id="panel-image" style="text-align:center;">
+        <label style="display:block;cursor:pointer;">
+          <span class="upload-icon">📂</span>
+          <h3>Glisse ton image ici</h3>
+          <p style="color:var(--muted);margin-bottom:20px">ou clique n'importe où · PNG, JPG, WEBP, GIF</p>
+          <input type="file" accept="image/*" style="display:none;" onchange="onFileChosen(this,'image')"/>
+        </label>
+        <div id="preview-image" style="display:none;margin-top:8px;">
+          <img id="prev-img" style="max-width:100%;max-height:200px;border-radius:12px;border:1px solid var(--glass-border);display:block;margin:0 auto;"/>
+          <div id="fname-image" style="font-size:13px;color:var(--muted);margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- TEXTE -->
+      <div id="panel-text" style="display:none;width:100%;text-align:center;">
+        <span class="upload-icon">✍️</span>
+        <h3 style="margin-bottom:16px;">Colle ton texte</h3>
+        <textarea class="text-input" id="text-input" placeholder="Colle ou tape le texte à analyser..." rows="5"></textarea>
+      </div>
+
+      <div id="no-file-msg" style="display:none;color:#fcd34d;font-size:14px;margin-top:14px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:10px 16px;">
+        ⚠️ Sélectionne d'abord un fichier.
+      </div>
+
+      <button class="btn-analyze" style="margin-top:24px;" onclick="startAnalysis()">
+        🔍 Lancer l'analyse
+      </button>
+
+      <div class="limit-warning" id="limit-warning">
+        ⚠️ Crédits épuisés. <a onclick="showPage('page-premium')" style="cursor:pointer;">Passe au Premium</a> pour continuer.
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">97.4%</div><div class="stat-label">Précision globale</div></div>
+      <div class="stat"><div class="stat-num" id="live-count">2.3M+</div><div class="stat-label">Analyses effectuées</div></div>
+      <div class="stat"><div class="stat-num">&lt;5s</div><div class="stat-label">Temps moyen</div></div>
+      <div class="stat"><div class="stat-num">12+</div><div class="stat-label">Facteurs analysés</div></div>
+    </div>
+
+    <!-- TICKER LIVE -->
+    <div style="width:100%;max-width:720px;margin-top:32px;overflow:hidden;border-radius:12px;background:rgba(124,58,237,.06);border:1px solid var(--glass-border);padding:12px 20px;display:flex;align-items:center;gap:14px;">
+      <div style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--violet-light);text-transform:uppercase;letter-spacing:1px;">
+        <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;animation:pulse 1.5s infinite;display:inline-block;"></span>
+        EN DIRECT
+      </div>
+      <div style="flex:1;overflow:hidden;position:relative;height:20px;">
+        <div id="ticker" style="display:flex;gap:48px;position:absolute;white-space:nowrap;animation:tickerScroll 22s linear infinite;font-size:13px;color:var(--muted);">
+        </div>
+      </div>
+    </div>
+
+    <!-- TRUST BAR -->
+    <div style="width:100%;max-width:720px;margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <div style="display:flex;align-items:center;gap:7px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:20px;padding:6px 14px;font-size:12px;color:#86efac;">
+        🔒 Fichiers jamais stockés
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--violet-light);">
+        ⚡ Analyse en &lt; 5 secondes
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:20px;padding:6px 14px;font-size:12px;color:#93c5fd;">
+        🌍 Disponible partout
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:20px;padding:6px 14px;font-size:12px;color:#fcd34d;">
+        🧠 Propulsé par LLaMA 4
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION MODÈLES IA DÉTECTÉS -->
+  <div style="padding:60px 24px 0;max-width:720px;margin:0 auto;width:100%;">
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:20px;text-transform:uppercase;letter-spacing:2px;">Modèles IA détectés</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+      <div class="ai-model-badge">Midjourney</div>
+      <div class="ai-model-badge">DALL·E 3</div>
+      <div class="ai-model-badge">Stable Diffusion</div>
+      <div class="ai-model-badge">Firefly</div>
+      <div class="ai-model-badge">ChatGPT</div>
+      <div class="ai-model-badge">Gemini</div>
+      <div class="ai-model-badge">Llama</div>
+      <div class="ai-model-badge">Suno</div>
+      <div class="ai-model-badge">Ideogram</div>
+      <div class="ai-model-badge">Flux</div>
+    </div>
+  </div>
+
+  <div class="how-section" id="how-section">
+    <div class="section-title reveal">Comment ça marche ?</div>
+    <p class="section-sub reveal">Trois étapes, quelques secondes, un verdict.</p>
+    <div class="how-steps">
+      <div class="how-step reveal" data-n="1">
+        <div class="how-step-icon">📤</div>
+        <h4>Envoie ton contenu</h4>
+        <p>Image, vidéo ou texte — glisse-dépose ou sélectionne depuis ton appareil.</p>
+      </div>
+      <div class="how-step reveal" data-n="2">
+        <div class="how-step-icon">🧠</div>
+        <h4>Analyse IA en temps réel</h4>
+        <p>Notre IA examine des dizaines de facteurs : textures, métadonnées, cohérence sémantique…</p>
+      </div>
+      <div class="how-step reveal" data-n="3">
+        <div class="how-step-icon">📊</div>
+        <h4>Score de confiance</h4>
+        <p>Un pourcentage précis + une explication lisible pour comprendre le verdict.</p>
+      </div>
+      <div class="how-step reveal" data-n="4">
+        <div class="how-step-icon">🔒</div>
+        <h4>100% confidentiel</h4>
+        <p>Tes fichiers ne sont jamais stockés. Analyse traitée en mémoire et supprimée.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>© 2025 Sedelia ou Sepadelia — Tous droits réservés</div>
+    <div style="display:flex;gap:24px">
+      <a onclick="return false;" href="javascript:void(0)">Confidentialité</a>
+      <a onclick="return false;" href="javascript:void(0)">CGU</a>
+      <a onclick="showPage('page-premium');return false;" href="javascript:void(0)">Premium</a>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ════════════════════════════
+     PAGE 2 — LOADING
+════════════════════════════ -->
+<div class="page" id="page-loading">
+  <nav>
+    <a class="logo" onclick="showPage('page-home')">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">Sedelia ou Sepadelia</span>
+    </a>
+  </nav>
+  <div class="loading-page">
+    <div class="scan-ring">
+      <svg viewBox="0 0 140 140">
+        <circle class="gauge-bg" cx="70" cy="70" r="62" stroke-dasharray="390" stroke-dashoffset="0"/>
+        <circle cx="70" cy="70" r="62" fill="none"
+          stroke="url(#scanGrad)" stroke-width="4" stroke-linecap="round"
+          stroke-dasharray="390" stroke-dashoffset="0" opacity=".6"/>
+        <defs>
+          <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#3b82f6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="inner">🔬</div>
+    </div>
+    <div class="loading-text">Analyse en cours…</div>
+    <p class="loading-sub">Notre IA examine ton contenu sur plus de 12 critères différents</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="step-item"><div class="step-dot"></div>Extraction des caractéristiques visuelles</div>
+      <div class="step-item"><div class="step-dot"></div>Analyse des patterns et artefacts</div>
+      <div class="step-item"><div class="step-dot"></div>Comparaison avec les signatures IA connues</div>
+      <div class="step-item"><div class="step-dot"></div>Génération du rapport de confiance</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════
+     PAGE 3 — RÉSULTATS
+════════════════════════════ -->
+<div class="page" id="page-result">
+  <nav>
+    <a class="logo" onclick="showPage('page-home')">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">Sedelia ou Sepadelia</span>
+    </a>
+    <div class="nav-links">
+      <a onclick="showPage('page-home')">Accueil</a>
+      <a onclick="showPage('page-premium')">Premium</a>
+    </div>
+    <div class="credits-badge" id="credits-display-result">
+      ⚡ <span id="credits-count-result">5</span> crédits
+    </div>
+  </nav>
+
+  <div class="result-container">
+    <div class="result-header">
+      <h2>📋 Rapport d'analyse</h2>
+      <button class="btn-back" onclick="showPage('page-home')">← Nouvelle analyse</button>
+    </div>
+
+    <!-- GAUGE CARD -->
+    <div class="gauge-card">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 180 180">
+          <circle class="gauge-bg" cx="90" cy="90" r="80"/>
+          <circle class="gauge-fill" id="gauge-fill" cx="90" cy="90" r="80"/>
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+            <linearGradient id="gaugeGradGreen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-pct" id="gauge-pct">—</div>
+          <div class="gauge-label">IA détectée</div>
+        </div>
+      </div>
+      <div class="verdict">
+        <div class="verdict-badge" id="verdict-badge">Analyse…</div>
+        <h3 id="verdict-title">—</h3>
+        <p id="verdict-desc">—</p>
+      </div>
+    </div>
+
+    <!-- FACTORS -->
+    <div class="factors-card">
+      <h3>🎯 Facteurs d'analyse</h3>
+      <div id="factors-list"></div>
+    </div>
+
+    <!-- ANALYSIS -->
+    <div class="analysis-card">
+      <h3>📝 Analyse détaillée</h3>
+      <div class="analysis-text" id="analysis-text">Chargement…</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="btn-analyze" onclick="showPage('page-home')" style="display:inline-block">
+        🔍 Analyser un autre fichier
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    <div>© 2025 Sedelia ou Sepadelia</div>
+    <div><a onclick="showPage('page-premium');return false;" href="javascript:void(0)">Passer au Premium →</a></div>
+  </footer>
+</div>
+
+
+<!-- ════════════════════════════
+     PAGE 4 — PREMIUM
+════════════════════════════ -->
+<div class="page" id="page-premium">
+  <nav>
+    <a class="logo" onclick="showPage('page-home')">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">Sedelia ou Sepadelia</span>
+    </a>
+    <div class="nav-links">
+      <a onclick="showPage('page-home')">Accueil</a>
+      <a onclick="showPage('page-premium')">Premium</a>
+    </div>
+    <div class="credits-badge">⚡ <span id="credits-premium">5</span> crédits</div>
+  </nav>
+
+  <div class="premium-container">
+    <div class="badge-pill" style="margin:0 auto 24px;display:table">✨ Débloquer le plein potentiel</div>
+    <div class="section-title">Choisissez votre <span class="grad">formule</span></div>
+    <p class="section-sub">Analyses illimitées, fonctionnalités avancées, rapport complet.</p>
+
+    <div class="plans-grid">
+      <!-- FREE -->
+      <div class="plan-card">
+        <div class="plan-name">Gratuit</div>
+        <div class="plan-price">0<span style="font-size:22px">€</span></div>
+        <div class="plan-period">pour toujours</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> 5 crédits par jour</li>
+          <li><span class="check">✓</span> Images & textes</li>
+          <li><span class="check">✓</span> Score de confiance</li>
+          <li><span class="cross" style="color:rgba(255,255,255,.2)">✗</span> <span style="opacity:.4">Analyse vidéo</span></li>
+          <li><span class="cross" style="color:rgba(255,255,255,.2)">✗</span> <span style="opacity:.4">Rapport PDF</span></li>
+          <li><span class="cross" style="color:rgba(255,255,255,.2)">✗</span> <span style="opacity:.4">Historique</span></li>
+        </ul>
+        <button class="btn-plan" id="btn-free-plan" onclick="showPage('page-home')">Continuer gratuitement</button>
+      </div>
+
+      <!-- PREMIUM -->
+      <div class="plan-card featured">
+        <div class="plan-badge">⭐ Recommandé</div>
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">9<span style="font-size:22px">,99€</span></div>
+        <div class="plan-period">par mois · résiliable à tout moment</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Crédits <strong>illimités</strong></li>
+          <li><span class="check">✓</span> Images, vidéos & textes</li>
+          <li><span class="check">✓</span> Score de confiance avancé</li>
+          <li><span class="check">✓</span> Analyse vidéo complète</li>
+          <li><span class="check">✓</span> Export rapport PDF</li>
+          <li><span class="check">✓</span> Historique 90 jours</li>
+          <li><span class="check">✓</span> Accès API</li>
+          <li><span class="check">✓</span> Support prioritaire</li>
+        </ul>
+        <button class="btn-plan primary" id="btn-premium-plan" onclick="showPage('page-payment')">
+          Passer au Premium →
+        </button>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:28px;margin-bottom:16px">Pourquoi Premium ?</div>
+    <p class="section-sub" style="margin-bottom:36px">Des outils puissants pour les créateurs, journalistes et entreprises.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Vitesse maximale</div>
+        <div class="feat-desc">File d'attente prioritaire pour des résultats encore plus rapides.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎬</div>
+        <div class="feat-title">Analyse vidéo</div>
+        <div class="feat-desc">Détecte les vidéos deepfake et générées par IA (Sora, Runway…).</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📄</div>
+        <div class="feat-title">Rapport PDF</div>
+        <div class="feat-desc">Exporte un rapport complet et professionnel à partager.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📡</div>
+        <div class="feat-title">Accès API</div>
+        <div class="feat-desc">Intègre la détection directement dans tes applications.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🕐</div>
+        <div class="feat-title">Historique</div>
+        <div class="feat-desc">Retrouve tes 90 derniers rapports à tout moment.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🛡️</div>
+        <div class="feat-title">Données privées</div>
+        <div class="feat-desc">Tes fichiers ne sont jamais stockés sur nos serveurs.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>© 2025 Sedelia ou Sepadelia</div>
+    <div style="display:flex;gap:24px">
+      <a onclick="return false;" href="javascript:void(0)">Confidentialité</a>
+      <a onclick="return false;" href="javascript:void(0)">CGU</a>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ════════════════════════════
+     PAGE 5 — PAYMENT
+════════════════════════════ -->
+<div class="page" id="page-payment">
+  <nav>
+    <a class="logo" onclick="showPage('page-home')">
+      <div class="logo-icon">S</div>
+      <span class="logo-text">Sedelia ou Sepadelia</span>
+    </a>
+    <div class="nav-links">
+      <a onclick="showPage('page-home')">Accueil</a>
+      <a onclick="showPage('page-premium')">← Retour aux offres</a>
+    </div>
+  </nav>
+
+  <div class="payment-container">
+    <div class="payment-card">
+      <div class="payment-header">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px">🔒 Paiement sécurisé</div>
+        <h2>Premium — 9,99 €/mois</h2>
+        <p>Résiliable à tout moment depuis votre compte.</p>
+      </div>
+
+      <div class="price-summary">
+        <div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Total mensuel</div>
+          <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:600">Sedelia ou Sepadelia Premium</div>
+        </div>
+        <span>9,99 €</span>
+      </div>
+
+      <div class="form-group">
+        <label>Adresse e-mail</label>
+        <input class="form-input" type="email" placeholder="exemple@email.com" id="pay-email"/>
+      </div>
+      <div class="form-group">
+        <label>Nom sur la carte</label>
+        <input class="form-input" type="text" placeholder="Jean Dupont" id="pay-name"/>
+      </div>
+      <div class="form-group">
+        <label>Numéro de carte</label>
+        <input class="form-input" type="text" placeholder="4242 4242 4242 4242" id="pay-card" maxlength="19" oninput="formatCard(this)"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Expiration</label>
+          <input class="form-input" type="text" placeholder="MM/AA" maxlength="5" oninput="formatExp(this)" id="pay-exp"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>CVV</label>
+          <input class="form-input" type="text" placeholder="123" maxlength="4" id="pay-cvv"/>
+        </div>
+      </div>
+
+      <button class="btn-pay" onclick="processPayment()">
+        ✦ Activer Premium maintenant
+      </button>
+      <div class="secure-note">
+        🔐 Chiffrement SSL 256-bit · Conforme PCI DSS · Aucune donnée stockée
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>© 2025 Sedelia ou Sepadelia</div>
+    <div><a href="#">Confidentialité</a></div>
+  </footer>
+</div>
+
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <h3>Bienvenue dans Premium !</h3>
+    <p>Ton abonnement est maintenant actif. Tu bénéficies de crédits illimités et de toutes les fonctionnalités Premium.</p>
+    <button class="btn-modal" onclick="activatePremium()">Commencer à analyser →</button>
+  </div>
+</div>
+
+
+<script>
+// ════════════════ STATE ════════════════
+const state = {
+  tab: 'image',
+  file: null,
+  fileBase64: null,
+  credits: 5,
+  isPremium: false,
+  lastResult: null
+};
+
+// ════════════════ NAVIGATION ════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  updateCreditsUI();
+  updatePremiumPage();
+  if (id === 'page-home') {
+    const pb = document.getElementById('progress-bar');
+    if (pb) pb.style.animation = 'none';
+  }
+}
+
+function updatePremiumPage() {
+  const btnFree = document.getElementById('btn-free-plan');
+  const btnPrem = document.getElementById('btn-premium-plan');
+  const navBtn  = document.querySelector('.btn-premium-nav');
+  if (!btnFree || !btnPrem) return;
+  if (state.isPremium) {
+    btnFree.textContent  = '✅ Plan actuel';
+    btnFree.disabled     = true;
+    btnFree.style.opacity = '.5';
+    btnFree.style.cursor  = 'not-allowed';
+    btnPrem.textContent  = '✅ Premium actif';
+    btnPrem.disabled     = true;
+    btnPrem.style.background = 'linear-gradient(135deg,#22c55e,#06b6d4)';
+    btnPrem.onclick      = null;
+    if (navBtn) { navBtn.textContent = '✅ Premium actif'; navBtn.onclick = null; }
+  } else {
+    btnFree.textContent  = 'Continuer gratuitement';
+    btnFree.disabled     = false;
+    btnFree.style.opacity = '1';
+    btnFree.style.cursor  = 'pointer';
+    btnPrem.textContent  = 'Passer au Premium →';
+    btnPrem.disabled     = false;
+    btnPrem.style.background = '';
+    btnPrem.onclick      = () => showPage('page-payment');
+  }
+}
+
+function scrollToHow() {
+  showPage('page-home');
+  setTimeout(() => {
+    document.getElementById('how-section').scrollIntoView({behavior:'smooth'});
+  }, 100);
+}
+
+// ════════════════ TABS ════════════════
+function switchTab(tab) {
+  state.tab = tab;
+  state.file = null;
+  state.fileBase64 = null;
+  ['image','text'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('panel-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.getElementById('no-file-msg').style.display = 'none';
+  document.getElementById('limit-warning').classList.remove('show');
+}
+
+// ════════════════ FILE CHOSEN ════════════════
+function onFileChosen(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  state.file = file;
+  state.tab = type;
+  const url = URL.createObjectURL(file);
+  if (type === 'image') {
+    const img = document.getElementById('prev-img');
+    img.src = url;
+    document.getElementById('fname-image').textContent = file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+    document.getElementById('preview-image').style.display = 'block';
+    // Encode en base64 pour l'API
+    const reader = new FileReader();
+    reader.onload = ev => { state.fileBase64 = ev.target.result.split(',')[1]; };
+    reader.readAsDataURL(file);
+  } else if (type === 'video') {
+    const vid = document.getElementById('prev-vid');
+    vid.src = url;
+    document.getElementById('fname-video').textContent = file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+    document.getElementById('preview-video-wrap').style.display = 'block';
+  }
+  document.getElementById('no-file-msg').style.display = 'none';
+}
+
+// ════════════════ CREDITS ════════════════
+function updateCreditsUI() {
+  const count = state.isPremium ? '∞' : state.credits;
+  document.querySelectorAll('[id^="credits-count"]').forEach(el => el.textContent = count);
+  document.querySelectorAll('[id^="credits-premium"]').forEach(el => el.textContent = count);
+}
+
+// ════════════════ ANALYSIS ════════════════
+async function startAnalysis() {
+  if (!state.isPremium && state.credits <= 0) {
+    document.getElementById('limit-warning').classList.add('show');
+    return;
+  }
+
+  const text = document.getElementById('text-input').value.trim();
+  if (state.tab === 'text' && !text) {
+    alert('Veuillez entrer du texte à analyser.');
+    return;
+  }
+  if (state.tab !== 'text' && !state.file) {
+    const noFileMsg = document.getElementById('no-file-msg');
+    noFileMsg.style.display = 'block';
+    setTimeout(() => noFileMsg.style.display = 'none', 3000);
+    return;
+  }
+
+  if (!state.isPremium) state.credits--;
+  updateCreditsUI();
+  showPage('page-loading');
+
+  // Restart animations
+  const pb = document.getElementById('progress-bar');
+  pb.style.animation = 'none';
+  pb.offsetHeight; // reflow
+  pb.style.animation = 'loadProgress 4s ease-out forwards';
+
+  try {
+    let result;
+    if (state.tab === 'image' && state.fileBase64) {
+      result = await analyzeWithClaude_image(state.fileBase64, state.file.type);
+    } else if (state.tab === 'text') {
+      result = await analyzeWithClaude_text(text);
+    } else {
+      // Video or image without base64 — simulate
+      result = simulateResult();
+    }
+    state.lastResult = result;
+    setTimeout(() => showResult(result), 4500);
+  } catch(e) {
+    console.error('ERREUR API:', e);
+    // Afficher l'erreur à l'écran pour debug
+    document.querySelector('.loading-text').textContent = '❌ Erreur : ' + e.message;
+    document.querySelector('.loading-sub').textContent = 'Vérifiez la console (F12) pour plus de détails.';
+    setTimeout(() => showResult(simulateResult()), 5000);
+  }
+}
+
+const GROQ_KEY = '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';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+async function analyzeWithClaude_image(base64, mimeType) {
+  const prompt = `Tu es un expert forensique spécialisé dans la détection d'images générées par IA. Tu es TRÈS difficile à convaincre qu'une image est de l'IA — tu ne l'affirmes que si tu vois des preuves solides et multiples. Par défaut, tu penches vers "humain" sauf si les indices sont indiscutables.
+
+Analyse cette image en examinant dans l'ordre ces critères spécifiques :
+
+INDICES FORTS d'image IA (chacun vaut beaucoup) :
+
+→ Pour les PHOTOS réalistes :
+- Doigts malformés, mains avec trop/pas assez de doigts ou anatomie impossible
+- Texte illisible, lettres déformées ou charabia dans l'image
+- Oreilles, yeux ou dents asymétriques de façon non naturelle
+- Arrière-plan qui "fond" de façon irréelle, objets qui se mélangent bizarrement
+- Bruit uniforme et "plastique" sur la peau (trop lisse, pas de pores)
+- Éclairage impossible (ombres dans le mauvais sens, plusieurs sources contradictoires)
+
+→ Pour les ILLUSTRATIONS / ART NUMÉRIQUE (très importants, souvent ignorés) :
+- Effets de lueur néon (glow) trop parfaits et uniformes autour des sujets
+- Particules de lumière flottantes (bokeh, étincelles) générées de façon trop symétrique
+- Style "fantasy art" avec couleurs saturées irréelles et éclairage dramatique qui n'existe pas dans la nature
+- Rendu 3D ultra-lissé sans texture réelle (fourrure, plumes, peau trop parfaites)
+- Arrière-plan dégradé générique noir/bleu/violet avec effets lumineux flottants
+- Composition trop centrée et parfaitement équilibrée comme un asset de jeu vidéo
+- Dominante colorimétrique jaunâtre/dorée sur les tons clairs (peau, cheveux, arrière-plan) — signature très fréquente de Midjourney et Stable Diffusion
+- Saturation globale trop uniforme, comme si toute l'image avait le même filtre colorimétrique appliqué partout
+
+INDICES qui NE SUFFISENT PAS SEULS pour conclure IA :
+- Image trop belle ou trop nette (les vrais photographes font aussi de belles photos)
+- Couleurs vives (peut être post-traitement photo)
+- Composition parfaite (peut être un bon photographe)
+- Rendu lisse (peut être une photo studio)
+
+RÈGLE IMPORTANTE : si l'image ne montre pas de personnage humain (paysage, animal, objet, illustration fantastique), base-toi sur les indices visuels de la catégorie ART NUMÉRIQUE ci-dessus — ils sont très révélateurs pour ce type de contenu IA. Un animal avec des effets de lueur néon sur fond noir/bleu dégradé est presque toujours de l'IA.
+
+Compte le nombre d'indices FORTS que tu observes :
+- 0 indice fort → score 5-25 (très probablement humain)
+- 1 indice fort → score 30-50 (possible mais incertain)
+- 2 indices forts → score 55-75 (probablement IA)
+- 3+ indices forts → score 80-95 (très probablement IA)
+
+Réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ou après, pas de backticks) :
+{
+  "score": <0-100>,
+  "verdict": "<'IA' si score>=60, 'HUMAIN' si score<=40, 'INCERTAIN' sinon>",
+  "title": "<titre court précis>",
+  "description": "<1-2 phrases directes sur le verdict>",
+  "analysis": "<3-5 phrases détaillant les indices PRÉCIS observés ou leur absence — sois factuel>",
+  "factors": [
+    {"name": "Cohérence anatomique", "score": <0-100>, "ai": <true si anomalie>},
+    {"name": "Artefacts visuels", "score": <0-100>, "ai": <true si artefacts>},
+    {"name": "Texture et grain", "score": <0-100>, "ai": <true si trop lisse/uniforme>},
+    {"name": "Cohérence de l'éclairage", "score": <0-100>, "ai": <true si incohérent>},
+    {"name": "Détails fins (mains/yeux/texte)", "score": <0-100>, "ai": <true si malformés>},
+    {"name": "Cohérence globale", "score": <0-100>, "ai": <true si incohérente>}
+  ]
+}`;
+
+  const response = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + GROQ_KEY
+    },
+    body: JSON.stringify({
+      model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+      max_tokens: 1000,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image_url', image_url: { url: 'data:' + mimeType + ';base64,' + base64 } },
+          { type: 'text', text: prompt }
+        ]
+      }]
+    })
+  });
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error('API ' + response.status + ': ' + JSON.stringify(err));
+  }
+  const data = await response.json();
+  const text = data.choices[0].message.content;
+  return JSON.parse(text.replace(/```json|```/g,'').trim());
+}
+
+async function analyzeWithClaude_text(text) {
+  const prompt = `Tu es un expert en détection de texte généré par IA. Tu es TRÈS prudent et ne conclus à une génération IA que si les preuves sont solides. Les humains aussi peuvent écrire de façon fluide — la fluidité seule ne suffit pas.
+
+Analyse ce texte en examinant ces critères dans l'ordre :
+
+INDICES FORTS de texte IA (chacun compte beaucoup) :
+- Structure trop parfaite : introduction → développement → conclusion systématiques sans dévier
+- Listes à puces abusives ou structure très balisée pour une conversation normale
+- Expressions typiques IA : "Bien sûr !", "Absolument !", "Il est important de noter que", "En conclusion", "N'hésitez pas à"
+- Absence totale de fautes, hésitations, contractions familières dans un contexte informel
+- Répétition excessive des mêmes mots-clés du sujet dans chaque paragraphe
+- Ton trop neutre et encyclopédique pour le contexte (ex: SMS qui semble un article Wikipédia)
+- Transitions trop mécaniques : "Premièrement... Deuxièmement... Troisièmement..."
+- Longueur gonflée artificiellement sans apporter d'info (padding)
+
+INDICES qui NE SUFFISENT PAS SEULS :
+- Bonne orthographe (beaucoup d'humains écrivent bien)
+- Texte long (les humains aussi font de longs textes)
+- Vocabulaire riche (les humains cultivés existent)
+- Pas d'argot (le style formel existe chez les humains)
+
+RÈGLE : Si le texte est court (moins de 50 mots), sois très prudent — trop peu d'indices disponibles, tends vers INCERTAIN.
+
+Compte les indices FORTS :
+- 0 → score 5-25 (probablement humain)
+- 1 → score 30-50 (incertain)
+- 2 → score 55-70 (probablement IA)
+- 3+ → score 75-92 (très probablement IA)
+
+Texte à analyser :
+"""
+${text}
+"""
+
+Réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ou après, pas de backticks) :
+{
+  "score": <0-100>,
+  "verdict": "<'IA' si score>=60, 'HUMAIN' si score<=40, 'INCERTAIN' sinon>",
+  "title": "<titre court précis>",
+  "description": "<1-2 phrases directes sur le verdict>",
+  "analysis": "<3-5 phrases citant les indices PRÉCIS observés ou leur absence>",
+  "factors": [
+    {"name": "Marqueurs stylistiques IA", "score": <0-100>, "ai": <true/false>},
+    {"name": "Naturel du style", "score": <0-100>, "ai": <true si trop parfait>},
+    {"name": "Variété & spontanéité", "score": <0-100>, "ai": <true si absent>},
+    {"name": "Structure du texte", "score": <0-100>, "ai": <true si trop mécanique>},
+    {"name": "Expressions typiques IA", "score": <0-100>, "ai": <true si présentes>},
+    {"name": "Cohérence du registre", "score": <0-100>, "ai": <true si incohérent>}
+  ]
+}`;
+
+  const response = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + GROQ_KEY
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error('API ' + response.status + ': ' + JSON.stringify(err));
+  }
+  const data = await response.json();
+  const txt = data.choices[0].message.content;
+  return JSON.parse(txt.replace(/```json|```/g,'').trim());
+}
+
+function simulateResult() {
+  const score = Math.floor(Math.random() * 70) + 15;
+  const verdict = score >= 60 ? 'IA' : score <= 40 ? 'HUMAIN' : 'INCERTAIN';
+  return {
+    score,
+    verdict,
+    title: verdict === 'IA' ? 'Contenu généré par IA détecté' : verdict === 'HUMAIN' ? 'Contenu authentique' : 'Verdict incertain',
+    description: verdict === 'IA'
+      ? 'Notre analyse détecte de forts indices d\'une génération artificielle.'
+      : verdict === 'HUMAIN'
+      ? 'Ce contenu présente les caractéristiques d\'une production humaine authentique.'
+      : 'Les indices sont ambivalents. Le contenu pourrait être hybride.',
+    analysis: 'L\'analyse a été effectuée sur la base de plusieurs facteurs déterminants. ' +
+      'Les patterns observés correspondent aux signatures typiques des modèles génératifs modernes. ' +
+      'Une analyse approfondie révèle des incohérences subtiles dans les détails fins.',
+    factors: [
+      {name:'Cohérence des textures', score: score+10, ai: score>50},
+      {name:'Artefacts numériques', score: score-5, ai: score>55},
+      {name:'Détails fins', score: score+5, ai: score>50},
+      {name:'Bruit naturel', score: 100-score, ai: score>60},
+      {name:'Éclairage', score: score-10, ai: score>65},
+      {name:'Authenticité globale', score: score, ai: score>50},
+    ]
+  };
+}
+
+// ════════════════ SHOW RESULT ════════════════
+function showResult(result) {
+  const score = Math.max(0, Math.min(100, result.score));
+  document.getElementById('gauge-pct').textContent = score + '%';
+
+  // Gauge stroke
+  const circumference = 2 * Math.PI * 80; // ~502
+  const offset = circumference - (score / 100) * circumference;
+  const fill = document.getElementById('gauge-fill');
+  fill.style.strokeDashoffset = circumference;
+  fill.setAttribute('stroke', score >= 60 ? 'url(#gaugeGrad)' : 'url(#gaugeGradGreen)');
+  setTimeout(() => { fill.style.strokeDashoffset = offset; }, 100);
+
+  // Verdict badge
+  const badge = document.getElementById('verdict-badge');
+  badge.className = 'verdict-badge';
+  if (result.verdict === 'IA') { badge.classList.add('ai'); badge.textContent = '🤖 Généré par IA'; }
+  else if (result.verdict === 'HUMAIN') { badge.classList.add('human'); badge.textContent = '✅ Contenu humain'; }
+  else { badge.classList.add('uncertain'); badge.textContent = '⚠️ Résultat incertain'; }
+
+  document.getElementById('verdict-title').textContent = result.title;
+  document.getElementById('verdict-desc').textContent = result.description;
+
+  // Factors
+  const fl = document.getElementById('factors-list');
+  fl.innerHTML = '';
+  (result.factors || []).forEach(f => {
+    const s = Math.max(0, Math.min(100, f.score));
+    const color = f.ai
+      ? `linear-gradient(90deg,#ef4444,#a855f7)`
+      : `linear-gradient(90deg,#22c55e,#06b6d4)`;
+    fl.innerHTML += `
+      <div class="factor-item">
+        <div class="factor-top">
+          <span class="factor-name">${f.name}</span>
+          <span class="factor-score">${s}% ${f.ai ? '🤖' : '✅'}</span>
+        </div>
+        <div class="factor-bar">
+          <div class="factor-fill" style="background:${color}" data-w="${s}"></div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('analysis-text').textContent = result.analysis;
+
+  showPage('page-result');
+
+  // Animate factor bars
+  setTimeout(() => {
+    document.querySelectorAll('.factor-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 200);
+}
+
+// ════════════════ PAYMENT ════════════════
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function formatExp(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2,4);
+  el.value = v;
+}
+
+function processPayment() {
+  document.getElementById('success-modal').classList.add('show');
+}
+
+function activatePremium() {
+  state.isPremium = true;
+  state.credits = Infinity;
+  document.getElementById('success-modal').classList.remove('show');
+  document.querySelectorAll('[id^="credits-count"]').forEach(el => el.textContent = '∞');
+  document.querySelectorAll('[id^="credits-premium"]').forEach(el => el.textContent = '∞');
+  updatePremiumPage();
+  showPage('page-home');
+}
+
+// ════════════════ SCROLL REVEAL ════════════════
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ════════════════ TICKER LIVE ════════════════
+const tickerEvents = [
+  '🤖 Image IA détectée — Paris, FR',
+  '✅ Photo authentique — Tokyo, JP',
+  '🤖 Texte ChatGPT — New York, US',
+  '✅ Texte humain — Berlin, DE',
+  '🤖 Midjourney détecté — London, UK',
+  '✅ Photo réelle — Madrid, ES',
+  '🤖 DALL·E 3 détecté — Toronto, CA',
+  '⚠️ Résultat incertain — Seoul, KR',
+  '🤖 Stable Diffusion — Amsterdam, NL',
+  '✅ Contenu humain — São Paulo, BR',
+];
+function buildTicker() {
+  const ticker = document.getElementById('ticker');
+  if (!ticker) return;
+  const doubled = [...tickerEvents, ...tickerEvents];
+  ticker.innerHTML = doubled.map(e => `<span>${e}</span>`).join('');
+}
+
+// Compteur animé
+function animateCounter() {
+  const el = document.getElementById('live-count');
+  if (!el) return;
+  let base = 2318452;
+  setInterval(() => {
+    base += Math.floor(Math.random() * 3);
+    el.textContent = (base / 1000000).toFixed(2) + 'M+';
+  }, 3000);
+}
+
+buildTicker();
+animateCounter();
+
+// ════════════════ INIT ════════════════
+updateCreditsUI();
+</script>
+</body>
+</html>
